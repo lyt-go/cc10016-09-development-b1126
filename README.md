@@ -77,5 +77,26 @@ npm run dev
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
 
+## 展板素材签收与宣教发布（影像档案 ↔ 公众宣教）
+
+制作展板时没有可按图组批量送审的签收环节，因此新增一条独立跨模块链路，
+代码在 `backend/app/services/board_review.py`、路由 `routers/board_review.py`、
+前端 `frontend/src/views/BoardReviewView.vue`（导航「展板素材签收」，路径 `/board_review`）：
+
+1. **按图组批量签收**：`POST /api/board-review/signoffs` 对每张图逐张核对影像档案的
+   公开用途并产生回执。现场拍摄核对「拍摄授权书」、外借图核对「外借授权协议」，
+   只获校内展示许可、已收回许可、禁用期内或凭证缺失的影像不得进入对外展板。
+2. **并发去重**：同一展板同一插槽的重复/并发签收只保留一份公开许可（返回 `合并插槽`、
+   累计 `合并请求数`），发布资料仍通过 `signoff_id` 定位到该签收与对应图片。
+3. **消费签收发布**：`POST /api/board-review/signoffs/{id}/release` 支持
+   `partial`（先发布获准部分）与 `hold`（排版挂起等替换图确认）两种模式，
+   发布结果同时返回「本次允许使用的实际影像」和「应替换的插槽」。
+4. **换图与确认**：`swap-slot` 只接受核对通过的替换图（禁用期素材会被拦截），
+   `confirm` 在确认时再次复核当前许可，全部通过才转为「已发布」。
+5. **历史许可只追加不覆盖**：每次发布冻结 `发布快照`；后续收回许可、换图都不回写
+   历史展板。影像的 `许可历史` 只追加，原图批准记录可经
+   `GET /api/board-review/photos/{id}/license-history` 与
+   `GET /api/board-review/boards/{展板名称}/timeline` 回查。
+
 领域：应用开发
 子方向：web前端/全栈开发

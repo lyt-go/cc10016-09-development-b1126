@@ -29,3 +29,38 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class SignoffItem(BaseModel):
+    photo_id: int
+    slot: str | None = None
+
+
+class SignoffPayload(BaseModel):
+    board_name: str
+    items: list[SignoffItem]
+    initiator: str | None = "制作员"
+    scope: str | None = "对外展板"
+
+
+class RevokePayload(BaseModel):
+    reason: str | None = ""
+
+
+class DisabledPeriodPayload(BaseModel):
+    until: str
+    reason: str | None = ""
+
+
+class ReleasePayload(BaseModel):
+    mode: str | None = "partial"
+    producer: str | None = "制作员"
+    material_name: str | None = ""
+    scope: str | None = "对外展板"
+
+
+class SwapSlotPayload(BaseModel):
+    slot: str
+    new_photo_id: int
+    operator: str | None = "制作员"
+    scope: str | None = "对外展板"
